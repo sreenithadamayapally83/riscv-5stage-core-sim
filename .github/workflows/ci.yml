@@ -25,7 +25,7 @@ jobs:
       - name: Install Icarus Verilog
         run: sudo apt-get update && sudo apt-get install -y iverilog
       - name: Verify Synthesizable Verilog RTL Compilation
-        run: iverilog -g2012 -o build_rtl.vvp rtl/riscv_defs.v rtl/alu.v rtl/reg_file.v rtl/forwarding_unit.v rtl/riscv_core.v rtl/riscv_core_tb.v
+        run: iverilog -g2012 -I rtl -o build_rtl.vvp rtl/alu.v rtl/reg_file.v rtl/forwarding_unit.v rtl/riscv_core.v rtl/riscv_core_tb.v
       - name: Configure & Build with ASan + UBSan
         run: |
           cmake -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer" -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined"
