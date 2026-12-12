@@ -1,6 +1,6 @@
 # Cycle-Accurate 5-Stage Pipelined RISC-V (RV32I) Core & Cache Simulator
 
-[![RISC-V 5-Stage Core & RTL CI](https://github.com/sreenithadamayapally83/riscv-5stage-core-sim/actions/workflows/ci.yml/badge.svg)](https://github.com/sreenithadamayapally83/riscv-5stage-core-sim/actions/workflows/ci.yml)
+[![RISC-V 5-Stage Core & RTL CI](https://github.com/sreenithadamayapally83/riscv-5stage-core-sim/actions/workflows/ci.yml/badge.svg)]([https://github.com/sreenithadamayapally83/riscv-5stage-core-sim/actions/workflows/ci.yml](https://github.com/sreenithadamayapally83/riscv-5stage-core-sim/actions/workflows/ci.yml))
 ![Language](https://img.shields.io/badge/C%2B%2B-20-00599C?logo=cplusplus)
 ![HDL](https://img.shields.io/badge/Verilog-IEEE%201364--2005-orange)
 ![Tests](https://img.shields.io/badge/GoogleTest-9%2F9%20Passing-brightgreen)
@@ -27,6 +27,7 @@ flowchart LR
     style EX fill:#0f172a,stroke:#22c55e,color:#f8fafc
     style MEM fill:#1e293b,stroke:#a855f7,color:#f8fafc
     style WB fill:#1e293b,stroke:#f59e0b,color:#f8fafc
+```
 
 ---
 
@@ -48,4 +49,4 @@ flowchart LR
 cmake -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
-```r
+```
