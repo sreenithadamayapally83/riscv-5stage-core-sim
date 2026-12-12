@@ -8,7 +8,6 @@
 
 namespace Core {
 
-// REGISTER FILE
 class RegisterFile {
 private:
     uint32_t regs[32] = {0};
@@ -44,57 +43,49 @@ public:
     }
 };
 
-// SYSTEM MEMORY INTERCONNECT WITH COUPLING CACHE
 class Memory {
 private:
     std::vector<uint8_t> ram;
-    mutable Cache core_cache; // Instantiated cache hardware block
+    mutable Cache core_cache;
 
 public:
-    explicit Memory(size_t size_bytes) {
+    explicit Memory(size_t size_bytes, bool cache_verbose = true) : core_cache(cache_verbose) {
         ram.resize(size_bytes, 0);
     }
 
-    // High-level wrapper that queries cache before fallback access
+    void set_cache_verbose(bool enable) { core_cache.set_verbose(enable); }
+
     uint32_t read_word(uint32_t address) const {
         if (address + 3 >= ram.size()) throw std::out_of_range("Memory access out of bounds");
 
         uint32_t cache_data = 0;
-        // 1. Check if the address hits in our 2-Way Cache
         if (core_cache.access(address, cache_data)) {
-            return cache_data; // Cache Hit! Fast return
+            return cache_data;
         }
 
-        // 2. Cache Miss: Fetch the 32-bit word directly from RAM
-        uint32_t ram_data = ram[address]         | 
-                           (ram[address + 1] << 8)  | 
-                           (ram[address + 2] << 16) | 
-                           (ram[address + 3] << 24);
+        uint32_t ram_data = static_cast<uint32_t>(ram[address]) |
+                           (static_cast<uint32_t>(ram[address + 1]) << 8) |
+                           (static_cast<uint32_t>(ram[address + 2]) << 16) |
+                           (static_cast<uint32_t>(ram[address + 3]) << 24);
 
-        // 3. Line Allocation: Align address to an 8-byte block boundary and fetch its data
-        uint32_t block_base_addr = address & ~0x7; 
+        uint32_t block_base_addr = address & ~0x7U;
         uint8_t block_buffer[8];
         for (int i = 0; i < 8; ++i) {
             block_buffer[i] = ram[block_base_addr + i];
         }
-
-        // Commit this block to cache storage using our replacement unit
         core_cache.allocate(address, block_buffer);
-
         return ram_data;
     }
 
     void write_word(uint32_t address, uint32_t value) {
         if (address + 3 >= ram.size()) throw std::out_of_range("Memory access out of bounds");
 
-        // Write-Through to Main RAM
         ram[address]     = value & 0xFF;
         ram[address + 1] = (value >> 8) & 0xFF;
         ram[address + 2] = (value >> 16) & 0xFF;
         ram[address + 3] = (value >> 24) & 0xFF;
 
-        // Update/allocate back into the cache block if we want to retain it
-        uint32_t block_base_addr = address & ~0x7;
+        uint32_t block_base_addr = address & ~0x7U;
         uint8_t block_buffer[8];
         for (int i = 0; i < 8; ++i) {
             block_buffer[i] = ram[block_base_addr + i];
@@ -109,7 +100,11 @@ public:
         }
     }
 
-    // EXPLICIT FUNCTION TO PRINT METRICS
+    uint32_t cache_hits() const { return core_cache.hits(); }
+    uint32_t cache_misses() const { return core_cache.misses(); }
+    uint32_t cache_evictions() const { return core_cache.evictions(); }
+    double cache_hit_rate() const { return core_cache.hit_rate(); }
+
     void print_cache_metrics() const {
         core_cache.print_stats();
     }
