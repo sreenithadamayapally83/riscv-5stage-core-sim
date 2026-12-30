@@ -59,13 +59,16 @@ module riscv_core (
 
 
     // 1. FETCH (IF) STAGE INTERCONNECTS
+    wire stall = id_ex_mem_to_reg && (id_ex_rd != 5'd0) &&
+                 ((id_ex_rd == if_id_instr[19:15]) || (id_ex_rd == if_id_instr[24:20]));
+
     assign imem_addr = pc;
     assign next_pc   = pc + 4; // Sequential baseline execution
 
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             pc <= 32'h00000000;
-        end else begin
+        end else if (!stall) begin
             pc <= next_pc;
         end
     end
@@ -75,7 +78,7 @@ module riscv_core (
         if (!rst_n) begin
             if_id_pc    <= 32'b0;
             if_id_instr <= 32'b0;
-        end else begin
+        end else if (!stall) begin
             if_id_pc    <= pc;
             if_id_instr <= imem_rdata;
         end
@@ -151,9 +154,9 @@ module riscv_core (
             id_ex_opcode     <= id_opcode;
             id_ex_funct3     <= id_funct3;
             id_ex_funct7_alt <= (if_id_instr[31:25] == `F7_ALT);
-            id_ex_reg_write  <= id_reg_write;
-            id_ex_mem_to_reg <= id_mem_to_reg;
-            id_ex_mem_write  <= id_mem_write;
+            id_ex_reg_write  <= id_reg_write && !stall;
+            id_ex_mem_to_reg <= id_mem_to_reg && !stall;
+            id_ex_mem_write  <= id_mem_write && !stall;
             id_ex_alu_src    <= id_alu_src;
         end
     end
@@ -247,7 +250,7 @@ module riscv_core (
     assign dmem_we    = ex_mem_mem_write;
     assign dmem_wdata = ex_mem_wdata;
 
-    // EX/MEM Pipeline Register Latch Step
+    // MEM/WB Pipeline Register Latch Step
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             mem_wb_alu_result <= 32'b0;
