@@ -42,17 +42,6 @@ flowchart LR
 | **Verilog RTL Subset** | **Passing (`iverilog` + `vvp`)** | Synthesizable 5-stage pipeline (`rtl/riscv_core.v`, `forwarding_unit.v`) with forwarding & load-use stall, verified automatically in CI (`RESULT: SUCCESS`, `LOADUSE: PASS`) |
 
 > **Scope Note — Verilog RTL Subset:** The Verilog core implements the 5-stage pipeline for ALU, `ADDI`, `LW`, and `SW` instructions with `EX/MEM` and `MEM/WB` forwarding and a 1-cycle load-use stall hazard unit. It does **not** include branches, an L1 cache, or a branch predictor—those features are implemented and tested in the C++20 simulator.
-```[cite: 2]
-
----
-
-### 4. Add the Verilog simulation command at the very bottom
-**Add right after your `ctest` code block:**
-```markdown
-### Verilog RTL Simulation
-```bash
-iverilog -g2012 -I rtl -o build_rtl.vvp rtl/alu.v rtl/reg_file.v rtl/forwarding_unit.v rtl/riscv_core.v rtl/riscv_core_tb.v
-vvp build_rtl.vvp
 
 ---
 
@@ -62,4 +51,11 @@ vvp build_rtl.vvp
 cmake -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
+```
+
+### Verilog RTL Simulation
+
+```bash
+iverilog -g2012 -I rtl -o build_rtl.vvp rtl/alu.v rtl/reg_file.v rtl/forwarding_unit.v rtl/riscv_core.v rtl/riscv_core_tb.v
+vvp build_rtl.vvp
 ```
